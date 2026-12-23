@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process Bench | Chemical Engineering Workspace</title>
+<style>
+:root{
+ --bg:#eef2f5;--surface:#fff;--surface2:#f6f8fa;--text:#17232d;--muted:#657482;
+ --line:#d9e1e7;--accent:#087f8c;--accent2:#075e68;--accent-soft:#e2f3f4;
+ --danger:#b42318;--success:#16794b;--shadow:0 8px 28px rgba(25,45,60,.08);
+ --radius:10px
+}
+[data-theme="dark"]{
+ --bg:#111920;--surface:#1a252e;--surface2:#202e38;--text:#e8eef2;--muted:#a4b2bd;
+ --line:#344550;--accent:#39b9c2;--accent2:#69d0d5;--accent-soft:#183b40;
+ --danger:#ff8b82;--success:#66d6a0;--shadow:0 8px 28px rgba(0,0,0,.22)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif;overflow-y:auto}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:2px}
+.appbar{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.topline{height:58px;display:flex;align-items:center;gap:16px;padding:0 22px}
+.brand{display:flex;align-items:center;gap:10px;min-width:220px;font-weight:800;letter-spacing:.08em}
+.brandmark{display:grid;place-items:center;width:32px;height:32px;background:var(--accent);color:white;border-radius:7px;font-size:17px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.16em;font-weight:600}
+.project-chip{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32vw}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:7px;padding:8px 12px;font-weight:600;transition:.15s}
+.btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent2)}
+.btn.small{padding:6px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.menubar{display:flex;gap:3px;padding:0 16px 8px;flex-wrap:wrap}
+.menu-wrap{position:relative}
+.menu-trigger{border:0;background:transparent;color:var(--text);padding:7px 11px;border-radius:6px}
+.menu-trigger:hover,.menu-trigger[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent2)}
+.dropdown{display:none;position:absolute;top:calc(100% + 3px);left:0;min-width:225px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);z-index:100}
+.dropdown.open{display:block}
+.dropdown button{display:flex;width:100%;text-align:left;justify-content:space-between;border:0;background:transparent;color:var(--text);padding:9px 10px;border-radius:5px}
+.dropdown button:hover{background:var(--accent-soft)}
+.dropdown button:disabled{opacity:.4;cursor:not-allowed}
+.dropdown .hint{font-size:10px;color:var(--muted);padding:7px 10px 3px;border-top:1px solid var(--line);margin-top:4px}
+.layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:18px;max-width:1600px;margin:0 auto;padding:18px}
+.sidebar{align-self:start;position:sticky;top:116px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;max-height:calc(100vh - 135px);overflow-y:auto}
+.side-label{font-size:10px;letter-spacing:.13em;color:var(--muted);font-weight:800;padding:12px 9px 6px}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:10px;border-radius:7px;margin:2px 0}
+.navbtn:hover{background:var(--surface2)}
+.navbtn.active{background:var(--accent-soft);color:var(--accent2);font-weight:700}
+.main{min-width:0}
+.page{display:none;animation:fade .16s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin:4px 0 18px}
+h1{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.025em}
+h2{font-size:17px;margin:0 0 12px}
+h3{font-size:14px;margin:0 0 8px}
+p{margin:5px 0 12px}
+.muted{color:var(--muted)}
+.eyebrow{font-size:10px;letter-spacing:.14em;color:var(--accent);font-weight:800;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{grid-column:span 12;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;min-width:0}
+.span6{grid-column:span 6}.span4{grid-column:span 4}.span8{grid-column:span 8}
+.stat{font-size:26px;font-weight:800;letter-spacing:-.04em}
+.statlabel{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px}
+.notice{padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:7px;background:var(--surface2);color:var(--muted);margin:12px 0}
+.field{display:grid;gap:5px;margin-bottom:12px}
+label{font-size:12px;font-weight:700;color:var(--muted)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);padding:9px 10px;min-width:0}
+textarea{min-height:90px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent2);font-size:11px;font-weight:700}
+.empty{padding:30px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.graph{width:100%;height:auto;display:block;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(5,15,22,.55);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.show{display:flex}
+.modal{width:min(650px,100%);max-height:90vh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:20px}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modalhead h2{margin:0}
+.close{border:0;background:var(--surface2);color:var(--text);border-radius:6px;padding:6px 10px}
+.status{font-size:12px;color:var(--muted);min-height:18px;margin-top:8px}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+.hidden{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:auto;max-height:none;display:flex;flex-wrap:wrap;gap:4px}.side-label{width:100%}.navbtn{width:auto}.span6,.span4,.span8{grid-column:span 12}.project-chip{display:none}}
+@media(max-width:560px){.topline{padding:0 12px;gap:8px}.brand{min-width:0;font-size:12px}.layout{padding:10px}.formgrid{grid-template-columns:1fr}.menubar{padding:0 8px 7px}.menu-trigger{padding:7px 8px;font-size:12px}.dropdown{position:fixed;left:8px;right:8px;top:105px;min-width:0}.pagehead{display:block}.pagehead .toolbar{margin-top:12px}}
+@media print{.appbar,.sidebar,.toolbar,.no-print,.footer{display:none!important}.layout{display:block;padding:0}.page{display:none!important}#page-report{display:block!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="appbar">
+ <div class="topline">
+  <div class="brand"><span class="brandmark">P</span><span>PROCESS BENCH<small>CHEMICAL ENGINEERING WORKSPACE</small></span></div>
+  <div class="project-chip" id="projectChip">No project open</div>
+  <button class="btn small" id="themeBtn" type="button">☾ Dark mode</button>
+  <button class="btn small primary" id="newProjectTop" type="button">＋ New project</button>
+ </div>
+ <nav class="menubar" aria-label="Main menu" id="menubar">
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false">File ▾</button><div class="dropdown">
+   <button data-action="new">New project <span>Ctrl+N</span></button><button data-action="open">Open project…</button><button data-action="save">Save project <span>Ctrl+S</span></button><button data-action="saveas">Save project as…</button><button data-action="report">Export report / PDF</button><div class="hint">Project files are stored locally as JSON.</div>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false">Project ▾</button><div class="dropdown">
+   <button data-page="home">Project overview</button><button data-page="settings">Project settings</button><button data-page="components">Components register</button><button data-page="streams">Streams register</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false">Flowsheet ▾</button><div class="dropdown">
+   <button data-page="flowsheet">Open flowsheet workspace</button><button data-action="addstream">Add stream record</button><button data-action="addequipment">Add equipment record</button><button data-action="validate">Validate project records</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false">Calculation ▾</button><div class="dropdown">
+   <button data-page="calculations">Calculation workspace</button><button data-action="massbalance">Run simple mass balance</button><button data-page="results">View calculation results</button><button disabled>Advanced solver — planned</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false">Design ▾</button><div class="dropdown">
+   <button data-page="equipment">Equipment register</button><button disabled>Distillation design — planned</button><button disabled>Heat exchanger design — planned</button><button disabled>Pump design — planned</button><button disabled>Piping design — planned</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false">Study Desk ▾</button><div class="dropdown">
+   <button data-page="study">Study desk</button><button data-page="reference">Reference notes</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false">View ▾</button><div class="dropdown">
+   <button data-page="graphs">Graphs & plots</button><button data-action="theme">Toggle light / dark theme</button><button data-action="top">Back to top</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false">Help ▾</button><div class="dropdown">
+   <button data-page="guide">Quick start guide</button><button data-page="about">About Process Bench</button>
+  </div></div>
+ </nav>
+</header>
+<div class="layout">
+ <aside class="sidebar" aria-label="Workspace navigation">
+  <div class="side-label">WORKSPACE</div>
+  <button class="navbtn active" data-page="home">⌂ Project home</button>
+  <button class="navbtn" data-page="flowsheet">▤ Flowsheet</button>
+  <button class="navbtn" data-page="calculations">∑ Calculations</button>
+  <button class="navbtn" data-page="results">▥ Results</button>
+  <div class="side-label">ENGINEERING DATA</div>
+  <button class="navbtn" data-page="components">◈ Components</button>
+  <button class="navbtn" data-page="streams">⇄ Streams</button>
+  <button class="navbtn" data-page="equipment">⚙ Equipment</button>
+  <button class="navbtn" data-page="graphs">⌁ Graphs & plots</button>
+  <button class="navbtn" data-page="converter">⇄ Unit converter</button>
+  <div class="side-label">RESOURCES</div>
+  <button class="navbtn" data-page="study">▣ Study desk</button>
+  <button class="navbtn" data-page="reference">▤ Reference notes</button>
+  <button class="navbtn" data-page="settings">⚙ Project settings</button>
+  <button class="navbtn" data-page="guide">? Quick start guide</button>
+ </aside>
+ <main class="main" id="mainContent">
+  <section class="page active" id="page-home">
+   <div class="pagehead"><div><div class="eyebrow">WORKSPACE OVERVIEW</div><h1 id="welcomeTitle">Welcome to Process Bench</h1><p class="muted" id="welcomeSub">Create a project to begin. Your work stays in files you control.</p></div><div class="toolbar no-print"><button class="btn primary" id="newProjectHome">＋ Create project</button><button class="btn" id="openProjectHome">Open JSON project</button></div></div>
+   <div class="grid">
+    <div class="card span4"><div class="stat" id="statStreams">0</div><div class="statlabel">Process streams</div></div>
+    <div class="card span4"><div class="stat" id="statEquipment">0</div><div class="statlabel">Equipment records</div></div>
+    <div class="card span4"><div class="stat" id="statComponents">0</div><div class="statlabel">Components</div></div>
+    <div class="card span8"><h2>Project workspace</h2><p class="muted">Use the navigation to manage project records and explore the available tools.</p><div class="toolbar"><button class="btn" data-page="components">Manage components</button><button class="btn" data-page="streams">Manage streams</button><button class="btn" data-page="equipment">Manage equipment</button></div><div class="notice">This foundation release provides project records and basic utilities. Advanced process simulation and equipment sizing are not yet implemented.</div></div>
+    <div class="card span4"><h2>Project status</h2><p><span class="pill" id="projectStatus">No project</span></p><p class="muted" id="projectStatusText">Create or open a project to enable project-specific actions.</p><button class="btn small" data-page="settings">Project settings →</button></div>
+   </div>
+  </section>
+  <section class="page" id="page-flowsheet">
+   <div class="pagehead"><div><div class="eyebrow">PROCESS WORKSPACE</div><h1>Flowsheet</h1><p class="muted">A simple editable process record board. This is not yet a drag-and-drop simulator.</p></div></div>
+   <div class="toolbar"><button class="btn primary" data-action="addequipment">＋ Add equipment</button><button class="btn" data-action="addstream">＋ Add stream</button><button class="btn" data-action="validate">Validate records</button></div>
+   <div class="card"><h2>Process overview</h2><div class="empty" id="flowEmpty">No equipment or streams recorded yet. Add records using the buttons above.</div><div id="flowSummary" class="hidden"></div></div>
+  </section>
+  <section class="page" id="page-calculations">
+   <div class="pagehead"><div><div class="eyebrow">BASIC CALCULATION TOOLS</div><h1>Calculations</h1><p class="muted">Run a transparent overall mass-balance check on manually entered feed and product totals.</p></div></div>
+   <div class="grid"><div class="card span6"><h2>Overall mass balance</h2><div class="field"><label for="feedMass">Total input mass flow (kg/h)</label><input id="feedMass" type="number" min="0" step="any" value="1000"></div><div class="field"><label for="productMass">Total output mass flow (kg/h)</label><input id="productMass" type="number" min="0" step="any" value="1000"></div><button class="btn primary" id="runBalance">Calculate balance</button><div id="balanceResult" class="status" aria-live="polite">Enter values and calculate.</div></div>
+   <div class="card span6"><h2>Calculation limitations</h2><p class="muted">This tool checks only total mass in versus total mass out. It does not calculate reaction stoichiometry, phase equilibrium, energy balance, hydraulics or equipment performance.</p></div></div>
+  </section>
+  <section class="page" id="page-results"><div class="pagehead"><div><div class="eyebrow">OUTPUT REGISTER</div><h1>Results</h1><p class="muted">Results from calculations performed in this session.</p></div></div><div class="card"><div id="resultsList" class="empty">No calculation results yet.</div></div></section>
+  <section class="page" id="page-components"><div class="pagehead"><div><div class="eyebrow">ENGINEERING DATA</div><h1>Components</h1><p class="muted">Maintain a simple list of substances in the project.</p></div></div><div class="toolbar"><button class="btn primary" data-action="addcomponent">＋ Add component</button></div><div class="card"><div class="tablewrap"><table><thead><tr><th>Name</th><th>Formula / ID</th><th>Notes</th><th></th></tr></thead><tbody id="componentsTable"></tbody></table></div><div id="componentsEmpty" class="empty">No components added.</div></div></section>
+  <section class="page" id="page-streams"><div class="pagehead"><div><div class="eyebrow">ENGINEERING DATA</div><h1>Streams</h1><p class="muted">Record stream names and basic operating information.</p></div></div><div class="toolbar"><button class="btn primary" data-action="addstream">＋ Add stream</button></div><div class="card"><div class="tablewrap"><table><thead><tr><th>Name</th><th>Mass flow</th><th>Temperature</th><th>Pressure</th><th></th></tr></thead><tbody id="streamsTable"></tbody></table></div><div id="streamsEmpty" class="empty">No streams added.</div></div></section>
+  <section class="page" id="page-equipment"><div class="pagehead"><div><div class="eyebrow">ENGINEERING DATA</div><h1>Equipment register</h1><p class="muted">Create an equipment list. Design calculations are not included in this release.</p></div></div><div class="toolbar"><button class="btn primary" data-action="addequipment">＋ Add equipment</button></div><div class="card"><div class="tablewrap"><table><thead><tr><th>Tag</th><th>Equipment type</th><th>Description</th><th></th></tr></thead><tbody id="equipmentTable"></tbody></table></div><div id="equipmentEmpty" class="empty">No equipment records added.</div></div></section>
+  <section class="page" id="page-graphs"><div class="pagehead"><div><div class="eyebrow">VISUAL OUTPUTS</div><h1>Graphs & plots</h1><p class="muted">Illustrative example chart. It is not generated from project calculations.</p></div></div><div class="card"><h2>Illustrative pump curve</h2><svg class="graph" viewBox="0 0 720 360" role="img" aria-label="Illustrative pump head versus flow graph"><line x1="70" y1="25" x2="70" y2="300" stroke="currentColor"/><line x1="70" y1="300" x2="680" y2="300" stroke="currentColor"/><g stroke="var(--line)" stroke-dasharray="4 5"><line x1="70" y1="230" x2="680" y2="230"/><line x1="70" y1="160" x2="680" y2="160"/><line x1="70" y1="90" x2="680" y2="90"/></g><path d="M70 55 C180 75 260 115 350 165 S540 250 660 280" fill="none" stroke="var(--accent)" stroke-width="4"/><g fill="currentColor" font-size="12"><text x="350" y="340" text-anchor="middle">Flow rate (illustrative)</text><text transform="translate(20 170) rotate(-90)" text-anchor="middle">Pump head (illustrative)</text><text x="48" y="304">0</text><text x="48" y="94">3</text><text x="48" y="164">2</text><text x="48" y="234">1</text></g></svg><div class="notice">Illustrative data only. Do not use this chart for equipment selection or operation.</div><button class="btn" id="exportGraph">Export sample graph data (CSV)</button></div></section>
+  <section class="page" id="page-converter"><div class="pagehead"><div><div class="eyebrow">ENGINEERING UTILITY</div><h1>Unit converter</h1><p class="muted">Convert common engineering units with visible input and output.</p></div></div><div class="card" style="max-width:760px"><div class="formgrid"><div class="field"><label for="quantity">Quantity</label><select id="quantity"><option value="pressure">Pressure</option><option value="temperature">Temperature</option><option value="length">Length</option><option value="mass">Mass</option><option value="massflow">Mass flow</option><option value="volume">Volume</option><option value="power">Power</option></select></div><div class="field"><label for="convValue">Value</label><input id="convValue" type="number" step="any" value="1"></div><div class="field"><label for="fromUnit">From unit</label><select id="fromUnit"></select></div><div class="field"><label for="toUnit">To unit</label><select id="toUnit"></select></div></div><div class="toolbar"><button class="btn primary" id="convertBtn">Convert</button><button class="btn" id="swapBtn">Swap units</button></div><div class="notice" aria-live="polite"><div class="muted">Converted result</div><strong id="convResult" style="font-size:24px">100 kPa</strong></div><div class="status" id="convStatus"></div></div></section>
+  <section class="page" id="page-study"><div class="pagehead"><div><div class="eyebrow">LEARNING SPACE</div><h1>Study desk</h1><p class="muted">A simple place to keep learning notes and topics.</p></div></div><div class="card"><div class="field"><label for="studyTopic">Topic</label><input id="studyTopic" placeholder="e.g. Heat transfer"></div><div class="field"><label for="studyNotes">Your notes</label><textarea id="studyNotes" placeholder="Write notes here..."></textarea></div><button class="btn primary" id="saveNotes">Save notes in this project</button><div id="notesStatus" class="status"></div><h2 style="margin-top:20px">Saved notes</h2><div id="notesList" class="empty">No notes saved.</div></div></section>
+  <section class="page" id="page-reference"><div class="pagehead"><div><div class="eyebrow">REFERENCE</div><h1>Reference notes</h1><p class="muted">Basic definitions for navigating this prototype.</p></div></div><div class="grid"><div class="card span6"><h2>Mass flow</h2><p class="muted">The mass of material passing a point per unit time, commonly expressed as kg/h or kg/s.</p></div><div class="card span6"><h2>Pressure</h2><p class="muted">Force per unit area. Common engineering units include Pa, kPa, bar and MPa.</p></div><div class="card span6"><h2>Temperature</h2><p class="muted">A measure of thermal state. Common scales include Celsius, Kelvin and Fahrenheit.</p></div><div class="card span6"><h2>Mass balance</h2><p class="muted">A conservation check: input = output + accumulation, when all relevant terms are included.</p></div></div></section>
+  <section class="page" id="page-settings"><div class="pagehead"><div><div class="eyebrow">PROJECT CONFIGURATION</div><h1>Project settings</h1><p class="muted">Edit the basic metadata for the open project.</p></div></div><div class="card"><div class="formgrid"><div class="field"><label for="settingName">Project name</label><input id="settingName"></div><div class="field"><label for="settingId">Project ID</label><input id="settingId"></div><div class="field"><label for="settingIndustry">Industry / application</label><input id="settingIndustry"></div><div class="field"><label for="settingUnits">Unit system</label><select id="settingUnits"><option>SI</option><option>US customary</option><option>Mixed</option></select></div></div><button class="btn primary" id="saveSettings">Save project settings</button><div id="settingsStatus" class="status"></div></div></section>
+  <section class="page" id="page-guide"><div class="pagehead"><div><div class="eyebrow">HELP</div><h1>Quick start guide</h1><p class="muted">How to use this first foundation build.</p></div></div><div class="card"><ol><li>Create a new project or open an existing JSON project.</li><li>Use Project settings to update its details.</li><li>Add components, streams and equipment records.</li><li>Use Calculations for a basic overall mass-balance check.</li><li>Use Unit converter for common conversions.</li><li>Save the project to a JSON file regularly.</li><li>Use File → Export report / PDF to print a project summary.</li></ol><div class="notice">Advanced thermodynamics, flowsheet solving, equipment sizing and validated property databases are planned for later development.</div></div></section>
+  <section class="page" id="page-about"><div class="pagehead"><div><div class="eyebrow">ABOUT</div><h1>About Process Bench</h1></div></div><div class="card"><p>Process Bench is a browser-based chemical engineering workspace prototype.</p><p class="muted">This foundation build focuses on reliable navigation, project data handling and basic utilities. It is not a validated process simulator and must not be used for real plant design or operating decisions.</p><p><strong>Build:</strong> Foundation 1.0</p></div></section>
+  <section class="page" id="page-report"><div class="pagehead"><div><div class="eyebrow">PROJECT DOCUMENT</div><h1>Project report</h1></div></div><div id="reportContent" class="card"></div><div class="toolbar no-print"><button class="btn primary" id="printReport">Print / Save as PDF</button></div></section>
+ </main>
+</div>
+<footer class="footer">PROCESS BENCH · FOUNDATION BUILD 1.0 · Browser-based local prototype</footer>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal"><div class="modalhead"><h2 id="modalTitle">Create project</h2><button class="close" id="closeModal" aria-label="Close">✕</button></div><div id="modalBody"></div></div>
+</div>
+<input type="file" id="openFileInput" accept=".json,application/json" class="hidden">
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let project=null, lastResult=null;
+const blankProject=()=>({schemaVersion:1,name:"",id:"",industry:"",units:"SI",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),components:[],streams:[],equipment:[],notes:[],calculations:[]});
+function ensureProject(){if(!project){toast("Create or open a project first.");return false;}return true;}
+function toast(msg){const el=$("globalStatus");if(el){el.textContent=msg;}else{console.info(msg);}}
+function closeMenus(){document.querySelectorAll(".dropdown.open").forEach(d=>d.classList.remove("open"));document.querySelectorAll(".menu-trigger").forEach(b=>b.setAttribute("aria-expanded","false"));}
+function showPage(name){
+ const target=$("page-"+name);if(!target)return;
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ target.classList.add("active");
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ closeMenus();window.scrollTo({top:0,behavior:"smooth"});
+ if(name==="home")renderHome();if(name==="components")renderComponents();if(name==="streams")renderStreams();if(name==="equipment")renderEquipment();if(name==="settings")loadSettings();if(name==="study")renderNotes();
+}
+function openModal(title,content){$("modalTitle").textContent=title;$("modalBody").innerHTML=content;$("modalBackdrop").classList.add("show");const first=$("modalBody").querySelector("input,select,textarea,button");if(first)first.focus();}
+function closeModal(){$("modalBackdrop").classList.remove("show");}
+function createProjectForm(){openModal("Create new project",`<form id="projectForm"><div class="formgrid"><div class="field"><label>Project name *</label><input name="name" required placeholder="e.g. Solvent Recovery Plant"></div><div class="field"><label>Project ID</label><input name="id" placeholder="e.g. PB-001"></div><div class="field"><label>Industry / application</label><input name="industry" placeholder="e.g. Pharmaceutical"></div><div class="field"><label>Unit system</label><select name="units"><option>SI</option><option>US customary</option><option>Mixed</option></select></div></div><div class="toolbar"><button class="btn primary" type="submit">Create project</button><button class="btn" type="button" id="cancelCreate">Cancel</button></div></form>`);$("cancelCreate").onclick=closeModal;$("projectForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);project=blankProject();project.name=f.get("name").trim();project.id=(f.get("id")||"").trim()||"PB-"+Date.now().toString().slice(-6);project.industry=f.get("industry");project.units=f.get("units");closeModal();renderAll();showPage("home");};}
+function saveProject(){if(!ensureProject())return;project.updatedAt=new Date().toISOString();const blob=new Blob([JSON.stringify(project,null,2)],{type:"application/json"});downloadBlob(blob,(project.id||"ProcessBench_Project")+".json");}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function openProject(){ $("openFileInput").click();}
+$("openFileInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=="object"||!Array.isArray(data.streams)||!Array.isArray(data.equipment)||!Array.isArray(data.components))throw new Error("This file does not look like a Process Bench project.");project={...blankProject(),...data};renderAll();showPage("home");}catch(err){alert("Could not open project: "+err.message);}finally{e.target.value="";}});
+function report(){if(!ensureProject())return;const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));$("reportContent").innerHTML=`<h2>${esc(project.name)}</h2><p>Project ID: ${esc(project.id)} · Industry: ${esc(project.industry)} · Units: ${esc(project.units)}</p><p>Created: ${esc(project.createdAt)} · Updated: ${esc(project.updatedAt)}</p><h3>Components (${project.components.length})</h3><ul>${project.components.map(x=>`<li>${esc(x.name)} — ${esc(x.formula)}</li>`).join("")||"<li>None recorded</li>"}</ul><h3>Streams (${project.streams.length})</h3><ul>${project.streams.map(x=>`<li>${esc(x.name)}: ${esc(x.massFlow)} kg/h, ${esc(x.temperature)} °C, ${esc(x.pressure)} bar</li>`).join("")||"<li>None recorded</li>"}</ul><h3>Equipment (${project.equipment.length})</h3><ul>${project.equipment.map(x=>`<li>${esc(x.tag)} — ${esc(x.type)}: ${esc(x.description)}</li>`).join("")||"<li>None recorded</li>"}</ul><h3>Calculation records</h3><ul>${project.calculations.map(x=>`<li>${esc(x.label)}: ${esc(x.result)}</li>`).join("")||"<li>None recorded</li>"}</ul><p><em>Prototype report. Not a certified engineering document.</em></p>`;showPage("report");}
+function renderHome(){const has=!!project;$("welcomeTitle").textContent=has?project.name:"Welcome to Process Bench";$("welcomeSub").textContent=has?`Project ${project.id} · ${project.industry||"Industry not specified"} · ${project.units}`:"Create a project to begin. Your work stays in files you control.";$("projectChip").textContent=has?project.name+" · "+project.id:"No project open";$("projectStatus").textContent=has?"Project open":"No project";$("projectStatusText").textContent=has?"Project data is active in this browser session. Save a JSON copy to keep it.":"Create or open a project to enable project-specific actions.";$("statStreams").textContent=has?project.streams.length:0;$("statEquipment").textContent=has?project.equipment.length:0;$("statComponents").textContent=has?project.components.length:0;}
+function renderRows(id,emptyId,items,columns,kind){const tbody=$(id);tbody.innerHTML="";items.forEach((item,i)=>{const tr=document.createElement("tr");columns.forEach(c=>{const td=document.createElement("td");td.textContent=item[c]??"";tr.appendChild(td);});const td=document.createElement("td");const b=document.createElement("button");b.className="btn small";b.textContent="Remove";b.onclick=()=>{if(confirm("Remove this record?")){project[kind].splice(i,1);renderAll();}};td.appendChild(b);tr.appendChild(td);tbody.appendChild(tr);});$(emptyId).classList.toggle("hidden",items.length>0);}
+function renderComponents(){if(!project)return;renderRows("componentsTable","componentsEmpty",project.components,["name","formula","notes"],"components");}
+function renderStreams(){if(!project)return;renderRows("streamsTable","streamsEmpty",project.streams,["name","massFlow","temperature","pressure"],"streams");}
+function renderEquipment(){if(!project)return;renderRows("equipmentTable","equipmentEmpty",project.equipment,["tag","type","description"],"equipment");}
+function renderAll(){renderHome();if(project){renderComponents();renderStreams();renderEquipment();renderNotes();}}
+function addRecord(type){if(!ensureProject())return;let title,fields;if(type==="component"){title="Add component";fields=`<div class="field"><label>Component name *</label><input name="name" required></div><div class="field"><label>Formula / identifier</label><input name="formula"></div><div class="field"><label>Notes</label><input name="notes"></div>`;}else if(type==="stream"){title="Add stream";fields=`<div class="field"><label>Stream name *</label><input name="name" required placeholder="Feed"></div><div class="formgrid"><div class="field"><label>Mass flow (kg/h)</label><input name="massFlow" type="number" min="0" step="any"></div><div class="field"><label>Temperature (°C)</label><input name="temperature" type="number" step="any"></div><div class="field"><label>Pressure (bar)</label><input name="pressure" type="number" min="0" step="any"></div></div>`;}else{title="Add equipment";fields=`<div class="field"><label>Equipment tag *</label><input name="tag" required placeholder="P-101"></div><div class="field"><label>Equipment type</label><select name="type"><option>Pump</option><option>Tank / Vessel</option><option>Heat exchanger</option><option>Distillation column</option><option>Reactor</option><option>Filter</option><option>Other</option></select></div><div class="field"><label>Description</label><input name="description"></div>`;}
+openModal(title,`<form id="recordForm">${fields}<div class="toolbar"><button class="btn primary" type="submit">Add record</button><button class="btn" type="button" id="cancelRecord">Cancel</button></div></form>`);$("cancelRecord").onclick=closeModal;$("recordForm").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target).entries());project[type==="component"?"components":type==="stream"?"streams":"equipment"].push(f);closeModal();renderAll();};}
+function loadSettings(){if(!project)return;$("settingName").value=project.name;$("settingId").value=project.id;$("settingIndustry").value=project.industry||"";$("settingUnits").value=project.units||"SI";}
+function saveSettings(){if(!ensureProject())return;project.name=$("settingName").value.trim()||project.name;project.id=$("settingId").value.trim()||project.id;project.industry=$("settingIndustry").value.trim();project.units=$("settingUnits").value;renderAll();$("settingsStatus").textContent="Project settings updated. Save the project JSON to keep these changes.";}
+function validate(){if(!ensureProject())return;const issues=[];if(!project.name)issues.push("Project name is missing.");project.streams.forEach((s,i)=>{if(!s.name)issues.push("Stream "+(i+1)+" has no name.");if(s.massFlow!==""&&s.massFlow!==undefined&&Number(s.massFlow)<0)issues.push("Stream "+s.name+" has negative mass flow.");});project.equipment.forEach((x,i)=>{if(!x.tag)issues.push("Equipment record "+(i+1)+" has no tag.");});alert(issues.length?"Validation found:\n• "+issues.join("\n• "):"Basic record validation passed. This does not validate engineering correctness.");}
+function runBalance(){const a=Number($("feedMass").value),b=Number($("productMass").value);if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0){$("balanceResult").textContent="Enter valid non-negative numbers.";return;}const diff=a-b,pct=a===0?0:Math.abs(diff)/a*100;lastResult={label:"Overall mass balance",result:`Input ${a} kg/h; output ${b} kg/h; difference ${diff.toFixed(4)} kg/h (${pct.toFixed(3)}%)`,timestamp:new Date().toISOString()};if(project)project.calculations.push(lastResult);$("balanceResult").textContent=lastResult.result;$("resultsList").className="";$("resultsList").textContent=lastResult.label+" — "+lastResult.result;}
+function renderNotes(){if(!project)return;$("notesList").innerHTML=project.notes.length?project.notes.map(n=>`<div class="notice"><strong>${escapeHtml(n.topic)}</strong><p>${escapeHtml(n.text)}</p></div>`).join(""):"No notes saved.";}
+function escapeHtml(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+const units={
+ pressure:{bar:100000,kPa:1000,Pa:1,MPa:1000000,psi:6894.757293},
+ length:{m:1,mm:.001,cm:.01,km:1000,ft:.3048,in:.0254},
+ mass:{kg:1,g:.001,tonne:1000,lb:.45359237},
+ massflow:{"kg/h":1,"kg/s":3600,"g/s":3.6,"tonne/h":1000},
+ volume:{"m³":1,"L":.001,"mL":.000001,"ft³":.0283168466},
+ power:{kW:1,W:.001,MW:1000,hp:.745699872}
+};
+function fillUnits(){const q=$("quantity").value;let opts=Object.keys(units[q]||{});if(q==="temperature")opts=["°C","K","°F"];$("fromUnit").innerHTML=opts.map(x=>`<option>${x}</option>`).join("");$("toUnit").innerHTML=opts.map(x=>`<option>${x}</option>`).join("");if(opts.length>1)$("toUnit").selectedIndex=1;convert();}
+function tempToK(v,u){return u==="°C"?v+273.15:u==="°F"?(v-32)*5/9+273.15:v;}
+function fromK(v,u){return u==="°C"?v-273.15:u==="°F"?(v-273.15)*9/5+32:v;}
+function convert(){const q=$("quantity").value,v=Number($("convValue").value),f=$("fromUnit").value,t=$("toUnit").value;if(!Number.isFinite(v)){$("convResult").textContent="Enter a valid number";return;}let out;if(q==="temperature")out=fromK(tempToK(v,f),t);else out=v*units[q][f]/units[q][t];$("convResult").textContent=Number(out.toPrecision(9)).toLocaleString(undefined,{maximumFractionDigits:8})+" "+t;$("convStatus").textContent=`${v} ${f} = ${out} ${t}`;}
+function exportGraph(){const csv="graph,series,x,y\nIllustrative pump curve,Head,0,100\nIllustrative pump curve,Head,20,92\nIllustrative pump curve,Head,40,76\nIllustrative pump curve,Head,60,52\nIllustrative pump curve,Head,80,25\n";downloadBlob(new Blob([csv],{type:"text/csv"}),"ProcessBench_Sample_Graph.csv");}
+function setTheme(theme){document.documentElement.dataset.theme=theme;$("themeBtn").textContent=theme==="dark"?"☀ Light mode":"☾ Dark mode";try{localStorage.setItem("pb-theme",theme);}catch(e){}}
+function toggleTheme(){setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");}
+function action(name){closeMenus();if(name==="new")createProjectForm();else if(name==="open")openProject();else if(name==="save"||name==="saveas")saveProject();else if(name==="report")report();else if(name==="theme")toggleTheme();else if(name==="top")window.scrollTo({top:0,behavior:"smooth"});else if(name==="addstream")addRecord("stream");else if(name==="addequipment")addRecord("equipment");else if(name==="addcomponent")addRecord("component");else if(name==="validate")validate();else if(name==="massbalance"){showPage("calculations");runBalance();}}
+document.querySelectorAll(".menu-trigger").forEach(btn=>btn.addEventListener("click",e=>{e.stopPropagation();const d=btn.nextElementSibling,was=d.classList.contains("open");closeMenus();if(!was){d.classList.add("open");btn.setAttribute("aria-expanded","true");}}));
+document.addEventListener("click",e=>{if(!e.target.closest(".menu-wrap"))closeMenus();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenus();closeModal();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveProject();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();createProjectForm();}});
+document.addEventListener("click",e=>{const p=e.target.closest("[data-page]");if(p){showPage(p.dataset.page);return;}const a=e.target.closest("[data-action]");if(a)action(a.dataset.action);});
+$("newProjectTop").onclick=$("newProjectHome").onclick=createProjectForm;$("openProjectHome").onclick=openProject;
+$("themeBtn").onclick=toggleTheme;$("closeModal").onclick=closeModal;$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal();});
+$("quantity").addEventListener("change",fillUnits);$("convertBtn").onclick=convert;$("swapBtn").onclick=()=>{const f=$("fromUnit").value;$("fromUnit").value=$("toUnit").value;$("toUnit").value=f;convert();};$("convValue").addEventListener("input",convert);$("fromUnit").addEventListener("change",convert);$("toUnit").addEventListener("change",convert);
+$("runBalance").onclick=runBalance;$("exportGraph").onclick=exportGraph;$("saveSettings").onclick=saveSettings;$("saveNotes").onclick=()=>{if(!ensureProject())return;const topic=$("studyTopic").value.trim(),text=$("studyNotes").value.trim();if(!topic||!text){$("notesStatus").textContent="Enter both a topic and notes.";return;}project.notes.push({topic,text});$("studyTopic").value="";$("studyNotes").value="";$("notesStatus").textContent="Note saved in the current project. Save the project JSON to keep it.";renderNotes();};$("printReport").onclick=()=>window.print();
+try{const t=localStorage.getItem("pb-theme");if(t==="dark"||t==="light")setTheme(t);else setTheme("light");}catch(e){setTheme("light");}
+fillUnits();renderHome();
+</script>
+</body>
+</html>
